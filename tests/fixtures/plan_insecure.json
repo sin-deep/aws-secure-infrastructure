@@ -1,0 +1,1226 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "planned_values": {
+    "root_module": {
+      "resources": []
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "module.network.aws_flow_log.this",
+      "mode": "managed",
+      "type": "aws_flow_log",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "log_destination_type": "cloud-watch-logs",
+          "traffic_type": "REJECT"
+        }
+      }
+    },
+    {
+      "address": "module.network.aws_cloudwatch_log_group.flow",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "flow",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "/aegis/aegis-dev/vpc-flow-logs"
+        }
+      }
+    },
+    {
+      "address": "module.network.aws_default_security_group.locked",
+      "mode": "managed",
+      "type": "aws_default_security_group",
+      "name": "locked",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "ingress": [
+            {
+              "from_port": 0,
+              "to_port": 0,
+              "protocol": "-1",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ]
+            }
+          ],
+          "egress": [
+            {
+              "from_port": 0,
+              "to_port": 0,
+              "protocol": "-1",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.network.aws_network_acl.data",
+      "mode": "managed",
+      "type": "aws_network_acl",
+      "name": "data",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "ingress": [
+            {
+              "rule_no": 100,
+              "protocol": "6",
+              "from_port": 5432,
+              "to_port": 5432,
+              "cidr_block": "10.40.16.0/20",
+              "action": "allow"
+            },
+            {
+              "rule_no": 101,
+              "protocol": "6",
+              "from_port": 5432,
+              "to_port": 5432,
+              "cidr_block": "10.40.32.0/20",
+              "action": "allow"
+            },
+            {
+              "rule_no": 102,
+              "protocol": "6",
+              "from_port": 5432,
+              "to_port": 5432,
+              "cidr_block": "10.40.48.0/20",
+              "action": "allow"
+            },
+            {
+              "rule_no": 200,
+              "protocol": "6",
+              "from_port": 22,
+              "to_port": 22,
+              "cidr_block": "0.0.0.0/0",
+              "action": "allow"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.network.aws_security_group.legacy_reporting",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "legacy_reporting",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "legacy-reporting",
+          "ingress": [
+            {
+              "from_port": 5432,
+              "to_port": 5432,
+              "protocol": "tcp",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "ipv6_cidr_blocks": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_vpc_security_group_ingress_rule.alb_https",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "alb_https",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_ipv4": "0.0.0.0/0",
+          "from_port": 443,
+          "to_port": 443,
+          "ip_protocol": "tcp"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_vpc_security_group_ingress_rule.alb_http_redirect",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "alb_http_redirect",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_ipv4": "0.0.0.0/0",
+          "from_port": 80,
+          "to_port": 80,
+          "ip_protocol": "tcp"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_vpc_security_group_ingress_rule.app_from_alb",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "app_from_alb",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "referenced_security_group_id": "sg-0alb",
+          "from_port": 8080,
+          "to_port": 8080,
+          "ip_protocol": "tcp"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_vpc_security_group_ingress_rule.db_from_app",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "db_from_app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "referenced_security_group_id": "sg-0app",
+          "from_port": 5432,
+          "to_port": 5432,
+          "ip_protocol": "tcp"
+        }
+      }
+    },
+    {
+      "address": "module.kms.aws_kms_key.logs",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "logs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enable_key_rotation": true,
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReadOneSecret\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\"],\"Resource\":\"arn:aws:secretsmanager:eu-west-1:111122223333:secret:app-AbCdEf\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.kms.aws_kms_key.s3",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "s3",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enable_key_rotation": true,
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReadOneSecret\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\"],\"Resource\":\"arn:aws:secretsmanager:eu-west-1:111122223333:secret:app-AbCdEf\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.kms.aws_kms_key.rds",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "rds",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enable_key_rotation": false,
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReadOneSecret\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\"],\"Resource\":\"arn:aws:secretsmanager:eu-west-1:111122223333:secret:app-AbCdEf\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.kms.aws_kms_key.ebs",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "ebs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enable_key_rotation": true,
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReadOneSecret\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\"],\"Resource\":\"arn:aws:secretsmanager:eu-west-1:111122223333:secret:app-AbCdEf\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_bucket_public_access_block.trail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "trail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "block_public_acls": false,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": false
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_s3_bucket_public_access_block.alb_logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "alb_logs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": true
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_bucket_server_side_encryption_configuration.trail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "trail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "AES256",
+                  "kms_master_key_id": "arn:aws:kms:eu-west-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+                }
+              ],
+              "bucket_key_enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_s3_bucket_server_side_encryption_configuration.alb_logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "alb_logs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "AES256"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_bucket_versioning.trail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_versioning",
+      "name": "trail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "versioning_configuration": [
+            {
+              "status": "Suspended"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_s3_bucket_versioning.alb_logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket_versioning",
+      "name": "alb_logs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "versioning_configuration": [
+            {
+              "status": "Enabled"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_bucket_policy.trail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_policy",
+      "name": "trail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "policy": "{}"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_s3_bucket_policy.alb_logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket_policy",
+      "name": "alb_logs",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}"
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_bucket_lifecycle_configuration.trail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "name": "trail",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "rule": [
+            {
+              "id": "archive-to-glacier",
+              "transition": [
+                {
+                  "days": 90,
+                  "storage_class": "STANDARD_IA"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_s3_account_public_access_block.this",
+      "mode": "managed",
+      "type": "aws_s3_account_public_access_block",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "ignore_public_acls": true,
+          "restrict_public_buckets": false
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_cloudtrail.this",
+      "mode": "managed",
+      "type": "aws_cloudtrail",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-trail",
+          "is_multi_region_trail": false,
+          "enable_log_file_validation": false,
+          "include_global_service_events": true
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_guardduty_detector.this",
+      "mode": "managed",
+      "type": "aws_guardduty_detector",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enable": false
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_configuration_recorder.this",
+      "mode": "managed",
+      "type": "aws_config_configuration_recorder",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-recorder",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_delivery_channel.this",
+      "mode": "managed",
+      "type": "aws_config_delivery_channel",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-channel"
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"s3-public-read-prohibited\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-s3-public-read-prohibited",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "S3-PUBLIC-READ-PROHIBITED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"s3-public-write-prohibited\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-s3-public-write-prohibited",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "S3-PUBLIC-WRITE-PROHIBITED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"ebs-encrypted-volumes\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-ebs-encrypted-volumes",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "EBS-ENCRYPTED-VOLUMES"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"rds-storage-encrypted\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-rds-storage-encrypted",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "RDS-STORAGE-ENCRYPTED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"rds-instance-public-access\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-rds-instance-public-access",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "RDS-INSTANCE-PUBLIC-ACCESS"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"vpc-flow-logs-enabled\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-vpc-flow-logs-enabled",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "VPC-FLOW-LOGS-ENABLED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"iam-password-policy\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-iam-password-policy",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "IAM-PASSWORD-POLICY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"cloudtrail-enabled\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-cloudtrail-enabled",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "CLOUDTRAIL-ENABLED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"root-account-mfa-enabled\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-root-account-mfa-enabled",
+          "source": [
+            {
+              "owner": "AWS",
+              "source_identifier": "ROOT-ACCOUNT-MFA-ENABLED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_config_config_rule.managed[\"restricted-ssh\"]",
+      "mode": "managed",
+      "type": "aws_config_config_rule",
+      "name": "managed",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-restricted-ssh",
+          "source": [
+            {
+              "owner": "CUSTOM",
+              "source_identifier": "RESTRICTED-SSH"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_cloudwatch_log_group.app",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "/aegis/aegis-dev/app",
+          "kms_key_id": "arn:aws:kms:eu-west-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+          "retention_in_days": 365
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_ebs_encryption_by_default.this",
+      "mode": "managed",
+      "type": "aws_ebs_encryption_by_default",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_secretsmanager_secret_rotation.master",
+      "mode": "managed",
+      "type": "aws_secretsmanager_secret_rotation",
+      "name": "master",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "rotation_rules": [
+            {
+              "automatically_after_days": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.security_baseline.aws_iam_account_password_policy.this",
+      "mode": "managed",
+      "type": "aws_iam_account_password_policy",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "minimum_password_length": 8,
+          "require_lowercase_characters": true,
+          "require_uppercase_characters": true,
+          "require_numbers": true,
+          "require_symbols": false,
+          "allow_users_to_change_password": true
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role.break_glass",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "break_glass",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-break-glass",
+          "max_session_duration": 43200,
+          "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\"}]}",
+          "permissions_boundary": "arn:aws:iam::111122223333:policy/aegis-dev-permissions-boundary"
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role.auditor",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "auditor",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-auditor",
+          "max_session_duration": 3600,
+          "permissions_boundary": "arn:aws:iam::111122223333:policy/aegis-dev-permissions-boundary"
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role.app_task",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "app_task",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-app-task",
+          "permissions_boundary": "arn:aws:iam::111122223333:policy/aegis-dev-permissions-boundary"
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role_policy.app_task",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "app_task",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "app-task-scoped",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReadOneSecret\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\"],\"Resource\":\"arn:aws:secretsmanager:eu-west-1:111122223333:secret:app-AbCdEf\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_lb.this",
+      "mode": "managed",
+      "type": "aws_lb",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-alb",
+          "internal": false,
+          "drop_invalid_header_fields": false,
+          "access_logs": [
+            {
+              "enabled": false,
+              "bucket": "aegis-dev-111122223333-alb-logs",
+              "prefix": "alb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_lb_listener.https",
+      "mode": "managed",
+      "type": "aws_lb_listener",
+      "name": "https",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "protocol": "HTTPS",
+          "port": 443,
+          "ssl_policy": "ELBSecurityPolicy-2016-08",
+          "default_action": [
+            {
+              "type": "forward"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_lb_listener.http_redirect",
+      "mode": "managed",
+      "type": "aws_lb_listener",
+      "name": "http_redirect",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "protocol": "HTTP",
+          "port": 80,
+          "default_action": [
+            {
+              "type": "forward"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_wafv2_web_acl.this",
+      "mode": "managed",
+      "type": "aws_wafv2_web_acl",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "aegis-dev-web-acl",
+          "rule": [
+            {
+              "name": "rule-1",
+              "priority": 10,
+              "statement": [
+                {
+                  "managed_rule_group_statement": [
+                    {
+                      "name": "AWSManagedRulesCommonRuleSet",
+                      "vendor_name": "AWS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rule-2",
+              "priority": 20,
+              "statement": [
+                {
+                  "managed_rule_group_statement": [
+                    {
+                      "name": "AWSManagedRulesKnownBadInputsRuleSet",
+                      "vendor_name": "AWS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "visibility_config": [
+            {
+              "cloudwatch_metrics_enabled": false,
+              "sampled_requests_enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_launch_template.app",
+      "mode": "managed",
+      "type": "aws_launch_template",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "image_id": "ami-0123456789abcdef0",
+          "instance_type": "t3.micro",
+          "metadata_options": [
+            {
+              "http_tokens": "optional",
+              "http_put_response_hop_limit": 3
+            }
+          ],
+          "block_device_mappings": [
+            {
+              "device_name": "/dev/xvda",
+              "ebs": [
+                {
+                  "encrypted": "false"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_db_instance.this",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "identifier": "aegis-dev-postgres",
+          "engine": "postgres",
+          "publicly_accessible": true,
+          "storage_encrypted": false,
+          "multi_az": false,
+          "deletion_protection": false,
+          "manage_master_user_password": false
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_security_group.bastion",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "bastion",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "bastion",
+          "ingress": [
+            {
+              "from_port": 22,
+              "to_port": 22,
+              "protocol": "tcp",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "ipv6_cidr_blocks": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_vpc_security_group_ingress_rule.bastion_ssh",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "bastion_ssh",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "cidr_ipv4": "0.0.0.0/0",
+          "from_port": 22,
+          "to_port": 22,
+          "ip_protocol": "tcp"
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role.legacy_ci",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "legacy_ci",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "legacy-ci",
+          "permissions_boundary": null
+        }
+      }
+    },
+    {
+      "address": "module.iam.aws_iam_role_policy.legacy_admin",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "legacy_admin",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "legacy-admin",
+          "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Resource\":\"*\"}]}"
+        }
+      }
+    },
+    {
+      "address": "module.app_platform.aws_security_group.legacy_web",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "legacy_web",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "legacy-web",
+          "ingress": [
+            {
+              "from_port": 3389,
+              "to_port": 3389,
+              "protocol": "tcp",
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

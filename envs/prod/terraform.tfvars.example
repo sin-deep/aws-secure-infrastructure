@@ -1,0 +1,27 @@
+# Copy to terraform.tfvars (git-ignored) and fill in the values.
+# All account IDs, ARNs and the AMI below are placeholders.
+environment  = "prod"
+region       = "eu-west-1"
+account_id   = "444455556666"
+vpc_cidr     = "10.50.0.0/16"
+nat_strategy = "per_az"
+
+certificate_arn = "arn:aws:acm:eu-west-1:444455556666:certificate/replace-me"
+ami_id          = "ami-0fedcba9876543210"
+instance_type   = "t3.micro"
+
+min_size         = 2
+desired_capacity = 2
+max_size         = 4
+
+multi_az            = true
+deletion_protection = true
+
+break_glass_principal_arns = ["arn:aws:iam::444455556666:user/replace-with-admin-user"]
+auditor_principal_arns     = ["arn:aws:iam::444455556666:role/replace-with-auditor-caller"]
+kms_admin_role_arns        = []
+kms_deletion_window_days   = 30
+
+tags = {
+  Owner = "security-team"
+}

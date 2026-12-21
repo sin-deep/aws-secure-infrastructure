@@ -1,0 +1,34 @@
+# Time-limited exceptions for the posture engine.
+#
+# A failing control with a matching, unexpired exception is reported as "excepted"
+# and does not count against the risk score. An expired exception does not
+# suppress anything, and it makes "aegis scan" exit 1 until it is removed or renewed.
+#
+# Fields:
+#   id        optional identifier
+#   control   control id, or "*" for every control
+#   resource  optional fnmatch pattern on the resource address (default "*")
+#   reason    why the risk is accepted
+#   owner     person or team accountable for the exception
+#   expires   ISO date. After this date the exception stops working.
+exceptions:
+  - id: EXC-001
+    control: DB-004
+    resource: "*aws_db_instance*"
+    reason: Dev database has no deletion protection so the environment can be rebuilt. Prod enables it.
+    owner: platform-team
+    expires: 2027-06-30
+
+  - id: EXC-002
+    control: NET-006
+    resource: "*aws_security_group.legacy_reporting*"
+    reason: Legacy reporting group is being retired. Its database rule is tracked in ticket SEC-214.
+    owner: security-team
+    expires: 2027-03-31
+
+  - id: EXC-003
+    control: S3-005
+    resource: "*aws_s3_bucket_server_side_encryption_configuration.alb_logs*"
+    reason: ALB access logs support SSE-S3 only. The bucket is still encrypted at rest with AES256.
+    owner: platform-team
+    expires: 2027-06-30

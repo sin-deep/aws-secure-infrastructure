@@ -1,0 +1,8 @@
+# Copy to backend.hcl (git-ignored) and fill in the values.
+# Use: terraform init -backend-config=backend.hcl
+bucket         = "replace-with-state-bucket"
+key            = "aegis/prod/terraform.tfstate"
+region         = "eu-west-1"
+encrypt        = true
+kms_key_id     = "arn:aws:kms:eu-west-1:111122223333:key/replace-with-key-id"
+dynamodb_table = "replace-with-lock-table"

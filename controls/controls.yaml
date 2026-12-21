@@ -1,0 +1,620 @@
+# Control catalogue for the Aegis posture engine.
+#
+# Each control:
+#   id              unique identifier
+#   title           what is checked
+#   cis             CIS AWS Foundations reference (hand-mapped, not an official CIS id)
+#   resource_type   Terraform resource type the control applies to
+#   attribute       dotted path into the resource values; "*" walks every list item
+#   condition       equals | in | present | not_present | cidr_not_open
+#                   | contains | not_contains | gte | lte
+#   expected        value for the condition (not needed for present or not_present)
+#   severity        critical | high | medium | low
+#   remediation     what to change
+#   where           optional filter: only resources matching it are checked
+#   ports           optional, for cidr_not_open: only rules covering these ports count
+controls:
+  # ---- Networking -------------------------------------------------------
+  - id: NET-001
+    title: VPC flow logs have a destination
+    cis: "hand-mapped, not an official CIS id (VPC flow logging)"
+    resource_type: aws_flow_log
+    attribute: log_destination
+    condition: present
+    severity: high
+    remediation: Set log_destination and log_destination_type on aws_flow_log.
+
+  - id: NET-002
+    title: VPC flow logs capture all traffic
+    cis: "hand-mapped, not an official CIS id (VPC flow logging)"
+    resource_type: aws_flow_log
+    attribute: traffic_type
+    condition: equals
+    expected: ALL
+    severity: medium
+    remediation: Set traffic_type = "ALL" on aws_flow_log.
+
+  - id: NET-003
+    title: Default security group has no ingress rules
+    cis: "hand-mapped, not an official CIS id (default security group)"
+    resource_type: aws_default_security_group
+    attribute: ingress
+    condition: not_present
+    severity: high
+    remediation: Remove ingress blocks from aws_default_security_group so it has zero rules.
+
+  - id: NET-004
+    title: Default security group has no egress rules
+    cis: "hand-mapped, not an official CIS id (default security group)"
+    resource_type: aws_default_security_group
+    attribute: egress
+    condition: not_present
+    severity: high
+    remediation: Remove egress blocks from aws_default_security_group so it has zero rules.
+
+  - id: NET-005
+    title: No security group opens SSH or RDP to the internet
+    cis: "hand-mapped, not an official CIS id (restrict remote administration ports)"
+    resource_type: aws_security_group
+    attribute: ingress
+    condition: cidr_not_open
+    ports: [22, 3389]
+    severity: critical
+    remediation: Restrict SSH (22) and RDP (3389) ingress to a private CIDR or a bastion security group.
+
+  - id: NET-006
+    title: No security group opens database ports to the internet
+    cis: "hand-mapped, not an official CIS id (restrict database ports)"
+    resource_type: aws_security_group
+    attribute: ingress
+    condition: cidr_not_open
+    ports: [5432, 3306, 1433]
+    severity: critical
+    remediation: Reference the application security group as the source instead of a CIDR.
+
+  - id: NET-007
+    title: Network ACL does not open SSH or RDP to the internet
+    cis: "hand-mapped, not an official CIS id (restrict remote administration ports)"
+    resource_type: aws_network_acl
+    attribute: ingress
+    condition: cidr_not_open
+    ports: [22, 3389]
+    severity: high
+    remediation: Restrict remote administration ports in the network ACL ingress rules.
+
+  - id: NET-008
+    title: Flow log group is encrypted with a customer key
+    cis: "hand-mapped, not an official CIS id (log encryption)"
+    resource_type: aws_cloudwatch_log_group
+    attribute: kms_key_id
+    condition: present
+    severity: high
+    remediation: Set kms_key_id on every CloudWatch log group that holds security data.
+
+  - id: NET-009
+    title: Log groups have a retention period
+    cis: "hand-mapped, not an official CIS id (log retention)"
+    resource_type: aws_cloudwatch_log_group
+    attribute: retention_in_days
+    condition: present
+    severity: medium
+    remediation: Set retention_in_days so logs do not live forever.
+
+  # ---- KMS --------------------------------------------------------------
+  - id: KMS-001
+    title: Customer managed KMS keys rotate annually
+    cis: "hand-mapped, not an official CIS id (KMS key rotation)"
+    resource_type: aws_kms_key
+    attribute: enable_key_rotation
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set enable_key_rotation = true.
+
+  - id: KMS-002
+    title: KMS keys have an explicit key policy
+    cis: "hand-mapped, not an official CIS id (scoped key policies)"
+    resource_type: aws_kms_key
+    attribute: policy
+    condition: present
+    severity: medium
+    remediation: Attach a scoped key policy with the policy argument.
+
+  # ---- S3 ---------------------------------------------------------------
+  - id: S3-001
+    title: Bucket blocks public ACLs
+    cis: "hand-mapped, not an official CIS id (S3 public access block)"
+    resource_type: aws_s3_bucket_public_access_block
+    attribute: block_public_acls
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set block_public_acls = true.
+
+  - id: S3-002
+    title: Bucket blocks public bucket policies
+    cis: "hand-mapped, not an official CIS id (S3 public access block)"
+    resource_type: aws_s3_bucket_public_access_block
+    attribute: block_public_policy
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set block_public_policy = true.
+
+  - id: S3-003
+    title: Bucket ignores public ACLs
+    cis: "hand-mapped, not an official CIS id (S3 public access block)"
+    resource_type: aws_s3_bucket_public_access_block
+    attribute: ignore_public_acls
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set ignore_public_acls = true.
+
+  - id: S3-004
+    title: Bucket restricts public bucket policies
+    cis: "hand-mapped, not an official CIS id (S3 public access block)"
+    resource_type: aws_s3_bucket_public_access_block
+    attribute: restrict_public_buckets
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set restrict_public_buckets = true.
+
+  - id: S3-005
+    title: Bucket default encryption uses a KMS key
+    cis: "hand-mapped, not an official CIS id (S3 encryption at rest)"
+    resource_type: aws_s3_bucket_server_side_encryption_configuration
+    attribute: rule.0.apply_server_side_encryption_by_default.0.sse_algorithm
+    condition: in
+    expected: ["aws:kms"]
+    severity: high
+    remediation: Use sse_algorithm = "aws:kms" with a customer managed key.
+
+  - id: S3-006
+    title: Bucket versioning is enabled
+    cis: "hand-mapped, not an official CIS id (S3 versioning)"
+    resource_type: aws_s3_bucket_versioning
+    attribute: versioning_configuration.0.status
+    condition: equals
+    expected: Enabled
+    severity: medium
+    remediation: Set versioning_configuration.status = "Enabled".
+
+  - id: S3-007
+    title: Bucket policy denies non-TLS requests
+    cis: "hand-mapped, not an official CIS id (encryption in transit)"
+    resource_type: aws_s3_bucket_policy
+    attribute: policy
+    condition: contains
+    expected: "aws:SecureTransport"
+    severity: high
+    remediation: Add a Deny statement with aws:SecureTransport = false.
+
+  - id: S3-008
+    title: Log archive lifecycle moves objects to GLACIER
+    cis: "hand-mapped, not an official CIS id (log archive)"
+    resource_type: aws_s3_bucket_lifecycle_configuration
+    attribute: rule.*.transition.*.storage_class
+    condition: contains
+    expected: GLACIER
+    severity: low
+    remediation: Add a transition to GLACIER for archived logs.
+
+  - id: S3-009
+    title: Account-level S3 block blocks public ACLs
+    cis: "hand-mapped, not an official CIS id (account S3 public access block)"
+    resource_type: aws_s3_account_public_access_block
+    attribute: block_public_acls
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set block_public_acls = true on aws_s3_account_public_access_block.
+
+  - id: S3-010
+    title: Account-level S3 block restricts public buckets
+    cis: "hand-mapped, not an official CIS id (account S3 public access block)"
+    resource_type: aws_s3_account_public_access_block
+    attribute: restrict_public_buckets
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set restrict_public_buckets = true on aws_s3_account_public_access_block.
+
+  # ---- Logging and detection --------------------------------------------
+  - id: LOG-001
+    title: CloudTrail is multi-region
+    cis: "hand-mapped, not an official CIS id (CloudTrail multi-region)"
+    resource_type: aws_cloudtrail
+    attribute: is_multi_region_trail
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set is_multi_region_trail = true.
+
+  - id: LOG-002
+    title: CloudTrail log file validation is enabled
+    cis: "hand-mapped, not an official CIS id (CloudTrail log validation)"
+    resource_type: aws_cloudtrail
+    attribute: enable_log_file_validation
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set enable_log_file_validation = true.
+
+  - id: LOG-003
+    title: CloudTrail logs are encrypted with a KMS key
+    cis: "hand-mapped, not an official CIS id (CloudTrail encryption)"
+    resource_type: aws_cloudtrail
+    attribute: kms_key_id
+    condition: present
+    severity: high
+    remediation: Set kms_key_id on aws_cloudtrail.
+
+  - id: LOG-004
+    title: CloudTrail records global service events
+    cis: "hand-mapped, not an official CIS id (CloudTrail global events)"
+    resource_type: aws_cloudtrail
+    attribute: include_global_service_events
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set include_global_service_events = true.
+
+  - id: LOG-005
+    title: GuardDuty detector is enabled
+    cis: "hand-mapped, not an official CIS id (threat detection)"
+    resource_type: aws_guardduty_detector
+    attribute: enable
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set enable = true on aws_guardduty_detector.
+
+  - id: LOG-006
+    title: AWS Config records all supported resource types
+    cis: "hand-mapped, not an official CIS id (AWS Config recording)"
+    resource_type: aws_config_configuration_recorder
+    attribute: recording_group.0.all_supported
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set all_supported = true in recording_group.
+
+  - id: LOG-007
+    title: Config rules use AWS managed rules
+    cis: "hand-mapped, not an official CIS id (AWS Config rules)"
+    resource_type: aws_config_config_rule
+    attribute: source.0.owner
+    condition: equals
+    expected: AWS
+    severity: medium
+    remediation: Use source owner AWS with a managed source_identifier.
+
+  - id: LOG-008
+    title: AWS Config delivers to an S3 bucket
+    cis: "hand-mapped, not an official CIS id (AWS Config delivery)"
+    resource_type: aws_config_delivery_channel
+    attribute: s3_bucket_name
+    condition: present
+    severity: high
+    remediation: Set s3_bucket_name on aws_config_delivery_channel.
+
+  # ---- Encryption and secrets -------------------------------------------
+  - id: ENC-001
+    title: Default EBS encryption is enabled
+    cis: "hand-mapped, not an official CIS id (EBS encryption by default)"
+    resource_type: aws_ebs_encryption_by_default
+    attribute: enabled
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set enabled = true on aws_ebs_encryption_by_default.
+
+  - id: ENC-002
+    title: Secrets are encrypted with a customer KMS key
+    cis: "hand-mapped, not an official CIS id (secret encryption)"
+    resource_type: aws_secretsmanager_secret
+    attribute: kms_key_id
+    condition: present
+    severity: medium
+    remediation: Set kms_key_id on aws_secretsmanager_secret.
+
+  - id: ENC-003
+    title: Secret rotation is configured
+    cis: "hand-mapped, not an official CIS id (secret rotation)"
+    resource_type: aws_secretsmanager_secret_rotation
+    attribute: rotation_rules.0.automatically_after_days
+    condition: present
+    severity: high
+    remediation: Add rotation_rules with automatically_after_days.
+
+  # ---- IAM --------------------------------------------------------------
+  - id: IAM-001
+    title: Password policy requires at least 14 characters
+    cis: "hand-mapped, not an official CIS id (IAM password policy)"
+    resource_type: aws_iam_account_password_policy
+    attribute: minimum_password_length
+    condition: gte
+    expected: 14
+    severity: medium
+    remediation: Set minimum_password_length to 14 or more.
+
+  - id: IAM-002
+    title: Password policy requires symbols
+    cis: "hand-mapped, not an official CIS id (IAM password policy)"
+    resource_type: aws_iam_account_password_policy
+    attribute: require_symbols
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set require_symbols = true.
+
+  - id: IAM-003
+    title: Password policy requires numbers
+    cis: "hand-mapped, not an official CIS id (IAM password policy)"
+    resource_type: aws_iam_account_password_policy
+    attribute: require_numbers
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set require_numbers = true.
+
+  - id: IAM-004
+    title: Password policy requires uppercase letters
+    cis: "hand-mapped, not an official CIS id (IAM password policy)"
+    resource_type: aws_iam_account_password_policy
+    attribute: require_uppercase_characters
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set require_uppercase_characters = true.
+
+  - id: IAM-005
+    title: Password policy requires lowercase letters
+    cis: "hand-mapped, not an official CIS id (IAM password policy)"
+    resource_type: aws_iam_account_password_policy
+    attribute: require_lowercase_characters
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set require_lowercase_characters = true.
+
+  - id: IAM-006
+    title: Every role has a permissions boundary
+    cis: "hand-mapped, not an official CIS id (least privilege)"
+    resource_type: aws_iam_role
+    attribute: permissions_boundary
+    condition: present
+    severity: high
+    remediation: Set permissions_boundary on every aws_iam_role.
+
+  - id: IAM-007
+    title: Break-glass role session is at most one hour
+    cis: "hand-mapped, not an official CIS id (emergency access)"
+    resource_type: aws_iam_role
+    where:
+      attribute: name
+      condition: contains
+      expected: break-glass
+    attribute: max_session_duration
+    condition: lte
+    expected: 3600
+    severity: high
+    remediation: Set max_session_duration = 3600 on the break-glass role.
+
+  - id: IAM-008
+    title: Break-glass role requires MFA
+    cis: "hand-mapped, not an official CIS id (emergency access)"
+    resource_type: aws_iam_role
+    where:
+      attribute: name
+      condition: contains
+      expected: break-glass
+    attribute: assume_role_policy
+    condition: contains
+    expected: aws:MultiFactorAuthPresent
+    severity: high
+    remediation: Add an aws:MultiFactorAuthPresent condition to the trust policy.
+
+  - id: IAM-009
+    title: Inline role policies do not grant all actions
+    cis: "hand-mapped, not an official CIS id (no wildcard admin)"
+    resource_type: aws_iam_role_policy
+    attribute: policy
+    condition: not_contains
+    expected: '"Action":"*"'
+    severity: critical
+    remediation: Replace Action "*" with the specific actions the role needs.
+
+  # ---- Application platform ---------------------------------------------
+  - id: APP-001
+    title: HTTPS listeners use the TLS 1.3 policy
+    cis: "hand-mapped, not an official CIS id (TLS in transit)"
+    resource_type: aws_lb_listener
+    where:
+      attribute: protocol
+      condition: equals
+      expected: HTTPS
+    attribute: ssl_policy
+    condition: equals
+    expected: ELBSecurityPolicy-TLS13-1-2-2021-06
+    severity: high
+    remediation: Set ssl_policy = "ELBSecurityPolicy-TLS13-1-2-2021-06".
+
+  - id: APP-002
+    title: HTTP listeners only redirect to HTTPS
+    cis: "hand-mapped, not an official CIS id (TLS in transit)"
+    resource_type: aws_lb_listener
+    where:
+      attribute: protocol
+      condition: equals
+      expected: HTTP
+    attribute: default_action.0.type
+    condition: equals
+    expected: redirect
+    severity: high
+    remediation: Make the HTTP listener default action a redirect to HTTPS.
+
+  - id: APP-003
+    title: Load balancer writes access logs
+    cis: "hand-mapped, not an official CIS id (load balancer logging)"
+    resource_type: aws_lb
+    attribute: access_logs.0.enabled
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Enable access_logs with a bucket.
+
+  - id: APP-004
+    title: Load balancer drops invalid header fields
+    cis: "hand-mapped, not an official CIS id (load balancer hardening)"
+    resource_type: aws_lb
+    attribute: drop_invalid_header_fields
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set drop_invalid_header_fields = true.
+
+  - id: APP-005
+    title: WAF includes the AWS common rule set
+    cis: "hand-mapped, not an official CIS id (web application firewall)"
+    resource_type: aws_wafv2_web_acl
+    attribute: rule.*.statement.0.managed_rule_group_statement.0.name
+    condition: contains
+    expected: AWSManagedRulesCommonRuleSet
+    severity: high
+    remediation: Add the AWSManagedRulesCommonRuleSet managed rule group.
+
+  - id: APP-006
+    title: WAF includes the known bad inputs rule set
+    cis: "hand-mapped, not an official CIS id (web application firewall)"
+    resource_type: aws_wafv2_web_acl
+    attribute: rule.*.statement.0.managed_rule_group_statement.0.name
+    condition: contains
+    expected: AWSManagedRulesKnownBadInputsRuleSet
+    severity: high
+    remediation: Add the AWSManagedRulesKnownBadInputsRuleSet managed rule group.
+
+  - id: APP-007
+    title: WAF includes the SQL injection rule set
+    cis: "hand-mapped, not an official CIS id (web application firewall)"
+    resource_type: aws_wafv2_web_acl
+    attribute: rule.*.statement.0.managed_rule_group_statement.0.name
+    condition: contains
+    expected: AWSManagedRulesSQLiRuleSet
+    severity: high
+    remediation: Add the AWSManagedRulesSQLiRuleSet managed rule group.
+
+  - id: APP-008
+    title: WAF publishes CloudWatch metrics
+    cis: "hand-mapped, not an official CIS id (web application firewall)"
+    resource_type: aws_wafv2_web_acl
+    attribute: visibility_config.0.cloudwatch_metrics_enabled
+    condition: equals
+    expected: true
+    severity: low
+    remediation: Set cloudwatch_metrics_enabled = true in visibility_config.
+
+  - id: APP-009
+    title: Instances require IMDSv2
+    cis: "hand-mapped, not an official CIS id (instance metadata service)"
+    resource_type: aws_launch_template
+    attribute: metadata_options.0.http_tokens
+    condition: equals
+    expected: required
+    severity: critical
+    remediation: Set http_tokens = "required" in metadata_options.
+
+  - id: APP-010
+    title: Launch template volumes are encrypted
+    cis: "hand-mapped, not an official CIS id (EBS encryption)"
+    resource_type: aws_launch_template
+    attribute: block_device_mappings.*.ebs.0.encrypted
+    condition: equals
+    expected: "true"
+    severity: high
+    remediation: Set encrypted = "true" on every block device mapping.
+
+  - id: APP-011
+    title: Instance metadata hop limit is at most two
+    cis: "hand-mapped, not an official CIS id (instance metadata service)"
+    resource_type: aws_launch_template
+    attribute: metadata_options.0.http_put_response_hop_limit
+    condition: lte
+    expected: 2
+    severity: medium
+    remediation: Keep http_put_response_hop_limit at 1 or 2.
+
+  # ---- Database ---------------------------------------------------------
+  - id: DB-001
+    title: Database is not publicly accessible
+    cis: "hand-mapped, not an official CIS id (database exposure)"
+    resource_type: aws_db_instance
+    attribute: publicly_accessible
+    condition: equals
+    expected: false
+    severity: critical
+    remediation: Set publicly_accessible = false.
+
+  - id: DB-002
+    title: Database storage is encrypted
+    cis: "hand-mapped, not an official CIS id (RDS encryption)"
+    resource_type: aws_db_instance
+    attribute: storage_encrypted
+    condition: equals
+    expected: true
+    severity: critical
+    remediation: Set storage_encrypted = true.
+
+  - id: DB-003
+    title: Database uses a customer managed KMS key
+    cis: "hand-mapped, not an official CIS id (RDS encryption)"
+    resource_type: aws_db_instance
+    attribute: kms_key_id
+    condition: present
+    severity: high
+    remediation: Set kms_key_id to a customer managed key.
+
+  - id: DB-004
+    title: Database has deletion protection
+    cis: "hand-mapped, not an official CIS id (RDS deletion protection)"
+    resource_type: aws_db_instance
+    attribute: deletion_protection
+    condition: equals
+    expected: true
+    severity: medium
+    remediation: Set deletion_protection = true (prod). Dev may use a time-limited exception.
+
+  - id: DB-005
+    title: Database master password is managed by Secrets Manager
+    cis: "hand-mapped, not an official CIS id (credential management)"
+    resource_type: aws_db_instance
+    attribute: manage_master_user_password
+    condition: equals
+    expected: true
+    severity: high
+    remediation: Set manage_master_user_password = true.
+
+  # ---- Standalone security group rules ----------------------------------
+  # The modules create rules with aws_vpc_security_group_ingress_rule, so these
+  # controls read one rule per resource (attribute left empty = whole resource).
+  - id: NET-010
+    title: No standalone ingress rule opens SSH or RDP to the internet
+    cis: "hand-mapped, not an official CIS id (restrict remote administration ports)"
+    resource_type: aws_vpc_security_group_ingress_rule
+    attribute: ""
+    condition: cidr_not_open
+    ports: [22, 3389]
+    severity: critical
+    remediation: Remove the rule or restrict cidr_ipv4 to a private range.
+
+  - id: NET-011
+    title: No standalone ingress rule opens database ports to the internet
+    cis: "hand-mapped, not an official CIS id (restrict database ports)"
+    resource_type: aws_vpc_security_group_ingress_rule
+    attribute: ""
+    condition: cidr_not_open
+    ports: [5432, 3306, 1433]
+    severity: critical
+    remediation: Reference the application security group instead of a CIDR.
