@@ -1,0 +1,46 @@
+# Checkov configuration for the Terraform modules and environments.
+# Run with: make checkov
+#
+# Every skipped check below is a decision, and each has a reason. Nothing is skipped
+# for a check that the code passes. A skip applies to the whole run, so each reason
+# says where the exception is expected.
+framework:
+  - terraform
+skip-download: true
+skip-check:
+  # Single-account baseline. There is no AWS Organizations delegated admin for GuardDuty.
+  - CKV2_AWS_3
+  # Trail is delivered to the encrypted S3 bucket with log validation. Delivery to
+  # CloudWatch Logs and metric filters are on the roadmap, not in this version.
+  - CKV2_AWS_10
+  # No notification pipeline exists for CloudTrail in this baseline.
+  - CKV_AWS_252
+  # No consumer exists for event notifications on the log buckets.
+  - CKV2_AWS_62
+  # Server access logging on the log buckets would need a third logging bucket.
+  # Not in scope. Listed in README Limitations.
+  - CKV_AWS_18
+  # Single-region baseline. Cross-region replication adds cost and a second key.
+  - CKV_AWS_144
+  # ALB access logs do not support SSE-KMS. The bucket uses SSE-S3 (AES256).
+  # Waiver EXC-003 in policy/exceptions.yaml records this for the posture engine.
+  - CKV_AWS_145
+  # RDS enhanced monitoring needs an extra IAM role and costs extra. Performance
+  # Insights is enabled instead.
+  - CKV_AWS_118
+  # The HTTP listener only returns a 301 redirect to HTTPS. Port 80 must be open for it.
+  - CKV_AWS_260
+  # aws_availability_zones takes the first three zones returned, so the network layout
+  # works in any region. Pinning zone names would tie the code to one region.
+  - CKV_AWS_394
+  # Permissions boundary is a ceiling. Its S3 and Secrets Manager read actions stay
+  # because the AWS Config role needs s3:PutObject under the boundary. Role policies
+  # scope resources. tests/test_policies.py asserts that no statement uses Action "*".
+  - CKV_AWS_108
+  # Write actions with no constraints appear in two places: the permissions boundary
+  # ceiling and the break-glass recovery policy (start, stop, reboot). The break-glass
+  # role needs MFA and has a 3600 second session. Recovery actions take resource IDs
+  # that do not exist until the first apply.
+  - CKV_AWS_111
+  # Resource "*" on restrictable actions. Same two policy documents as CKV_AWS_111.
+  - CKV_AWS_356

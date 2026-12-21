@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.checkov_cache/
+node_modules/
+
+# Local runtime data
+data/
+*.sqlite3
+*.db
+.env
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+plan.json
+backend.hcl
+terraform.tfvars
+
+# Playwright and screenshot scratch output
+test-results/
+playwright-report/
